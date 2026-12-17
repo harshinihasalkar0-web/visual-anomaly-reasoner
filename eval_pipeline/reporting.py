@@ -264,24 +264,110 @@ def _plot_per_category_f1(
     out_path: Path,
     title_prefix: str = "",
 ) -> None:
-    cats = sorted(base_per_cat.keys())
-    base_f1 = [(base_per_cat[c]["classification_end_to_end"]["f1_score"] or 0.0) for c in cats]
-    fine_f1 = [(fine_per_cat[c]["classification_end_to_end"]["f1_score"] or 0.0) for c in cats]
+    cats = sorted(set(base_per_cat.keys()) | set(fine_per_cat.keys()))
+    base_f1 = [
+        ((base_per_cat.get(c, {}).get("classification_end_to_end") or {}).get("f1_score") or 0.0)
+        for c in cats
+    ]
+    fine_f1 = [
+        ((fine_per_cat.get(c, {}).get("classification_end_to_end") or {}).get("f1_score") or 0.0)
+        for c in cats
+    ]
 
     x = np.arange(len(cats))
     width = 0.38
 
     fig, ax = plt.subplots(figsize=(13, 5.2))
-    ax.bar(x - width / 2, base_f1, width, label="Baseline F1", color="#8c969e")
-    ax.bar(x + width / 2, fine_f1, width, label="Fine-Tuned F1", color="#2ca02c")
+    bars1 = ax.bar(x - width / 2, base_f1, width, label="Baseline F1", color="#8c969e")
+    bars2 = ax.bar(x + width / 2, fine_f1, width, label="Fine-Tuned F1", color="#2ca02c")
 
-    ax.set_ylim(0, 1.10)
+    ax.set_ylim(0, 1.14)
     ax.set_ylabel("F1-Score (Anomalous = Positive)")
     ax.set_title(f"{title_prefix}Per-Category Anomaly Detection F1-Score")
     ax.set_xticks(x)
     ax.set_xticklabels(cats, rotation=30, ha="right")
     ax.legend()
     ax.grid(axis="y", linestyle="--", alpha=0.4)
+
+    for bars in (bars1, bars2):
+        for b in bars:
+            h = b.get_height()
+            ax.annotate(
+                f"{h:.2f}",
+                xy=(b.get_x() + b.get_width() / 2, h),
+                xytext=(0, 3),
+                textcoords="offset points",
+                ha="center",
+                va="bottom",
+                fontsize=7.5,
+            )
+
+    fig.tight_layout()
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+
+def _plot_latency_and_compliance(
+    base_overall: dict[str, Any],
+    fine_overall: dict[str, Any],
+    out_path: Path,
+    title_prefix: str = "",
+) -> None:
+    b_lat = base_overall.get("inference_latency") or {}
+    f_lat = fine_overall.get("inference_latency") or {}
+    b_comp = base_overall["structured_output_compliance"]
+    f_comp = fine_overall["structured_output_compliance"]
+    b_fail = base_overall["failures"]
+    f_fail = fine_overall["failures"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5.0))
+
+    # Subplot 1: Inference latency stats (seconds)
+    lat_labels = ["Mean", "Median", "P95"]
+    b_lvals = [b_lat.get("mean_seconds") or 0.0, b_lat.get("median_seconds") or 0.0, b_lat.get("p95_seconds") or 0.0]
+    f_lvals = [f_lat.get("mean_seconds") or 0.0, f_lat.get("median_seconds") or 0.0, f_lat.get("p95_seconds") or 0.0]
+    x1 = np.arange(len(lat_labels))
+    w = 0.36
+    lb1 = ax1.bar(x1 - w / 2, b_lvals, w, label="Baseline", color="#6c757d")
+    lb2 = ax1.bar(x1 + w / 2, f_lvals, w, label="Fine-Tuned (LoRA)", color="#1f77b4")
+    ax1.set_xticks(x1)
+    ax1.set_xticklabels(lat_labels)
+    ax1.set_ylabel("Seconds / Image")
+    ax1.set_title(f"{title_prefix}Inference Latency Distribution")
+    max_lat = max(b_lvals + f_lvals + [1.0])
+    ax1.set_ylim(0, max_lat * 1.18)
+    ax1.legend()
+    ax1.grid(axis="y", linestyle="--", alpha=0.4)
+    for bars in (lb1, lb2):
+        for b in bars:
+            h = b.get_height()
+            ax1.annotate(f"{h:.2f}s", xy=(b.get_x() + b.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8)
+
+    # Subplot 2: Format compliance & invalid predictions (%)
+    b_n = max(1, b_fail["total_examples"])
+    f_n = max(1, f_fail["total_examples"])
+    b_parsed_ok = (b_n - b_fail["total_failed_or_unparsed"]) / b_n * 100.0
+    f_parsed_ok = (f_n - f_fail["total_failed_or_unparsed"]) / f_n * 100.0
+    b_comp_pct = (b_comp["full_schema_compliance_rate"] or 0.0) * 100.0
+    f_comp_pct = (f_comp["full_schema_compliance_rate"] or 0.0) * 100.0
+    b_inv_pct = (b_fail["total_failed_or_unparsed"] / b_n) * 100.0
+    f_inv_pct = (f_fail["total_failed_or_unparsed"] / f_n) * 100.0
+
+    comp_labels = ["Verdict Extracted", "Full Schema Valid", "Failed / Unparsed"]
+    x2 = np.arange(len(comp_labels))
+    cb1 = ax2.bar(x2 - w / 2, [b_parsed_ok, b_comp_pct, b_inv_pct], w, label="Baseline", color="#6c757d")
+    cb2 = ax2.bar(x2 + w / 2, [f_parsed_ok, f_comp_pct, f_inv_pct], w, label="Fine-Tuned (LoRA)", color="#2ca02c")
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels(comp_labels, rotation=15, ha="right")
+    ax2.set_ylabel("Percentage (%)")
+    ax2.set_ylim(0, 114)
+    ax2.set_title(f"{title_prefix}Format Compliance & Invalid Predictions")
+    ax2.legend()
+    ax2.grid(axis="y", linestyle="--", alpha=0.4)
+    for bars in (cb1, cb2):
+        for b in bars:
+            h = b.get_height()
+            ax2.annotate(f"{h:.1f}%", xy=(b.get_x() + b.get_width() / 2, h), xytext=(0, 3), textcoords="offset points", ha="center", va="bottom", fontsize=8)
 
     fig.tight_layout()
     fig.savefig(out_path, dpi=150)
@@ -303,8 +389,11 @@ def _build_comparison_table_md(
     f_area = fine_overall["affected_area_error"]
     b_comp = base_overall["structured_output_compliance"]
     f_comp = fine_overall["structured_output_compliance"]
+    b_lat = base_overall.get("inference_latency") or {}
+    f_lat = fine_overall.get("inference_latency") or {}
 
     rows = [
+        ("Evaluated Examples", str(b_cls["total_examples"]), str(f_cls["total_examples"]), "0"),
         ("Accuracy (end-to-end)", _fmt_pct(b_cls["accuracy"]), _fmt_pct(f_cls["accuracy"]), _fmt_delta(b_cls["accuracy"], f_cls["accuracy"], True)),
         ("Precision (Anomalous)", _fmt_pct(b_cls["precision"]), _fmt_pct(f_cls["precision"]), _fmt_delta(b_cls["precision"], f_cls["precision"], True)),
         ("Recall (Anomalous)", _fmt_pct(b_cls["recall"]), _fmt_pct(f_cls["recall"]), _fmt_delta(b_cls["recall"], f_cls["recall"], True)),
@@ -315,9 +404,13 @@ def _build_comparison_table_md(
         ("Localization Precision @ IoU>=0.5", _fmt_pct(b_loc["localization_precision"]), _fmt_pct(f_loc["localization_precision"]), _fmt_delta(b_loc["localization_precision"], f_loc["localization_precision"], True)),
         ("Localization Recall @ IoU>=0.5", _fmt_pct(b_loc["localization_recall"]), _fmt_pct(f_loc["localization_recall"]), _fmt_delta(b_loc["localization_recall"], f_loc["localization_recall"], True)),
         ("Mean IoU (all GT anomalous images)", _fmt_num(b_loc["mean_iou_over_anomalous_images"]), _fmt_num(f_loc["mean_iou_over_anomalous_images"]), _fmt_delta(b_loc["mean_iou_over_anomalous_images"], f_loc["mean_iou_over_anomalous_images"], False)),
+        ("Invalid Bounding Boxes", str(b_loc["pred_invalid_boxes_total"]), str(f_loc["pred_invalid_boxes_total"]), f"{f_loc['pred_invalid_boxes_total'] - b_loc['pred_invalid_boxes_total']:+d}"),
         ("Affected Area MAE (pct points)", _fmt_num(b_area["mae_pct_points"]), _fmt_num(f_area["mae_pct_points"]), _fmt_delta(b_area["mae_pct_points"], f_area["mae_pct_points"], False)),
         ("Affected Area RMSE (pct points)", _fmt_num(b_area["rmse_pct_points"]), _fmt_num(f_area["rmse_pct_points"]), _fmt_delta(b_area["rmse_pct_points"], f_area["rmse_pct_points"], False)),
         ("Structured Schema Compliance", _fmt_pct(b_comp["full_schema_compliance_rate"]), _fmt_pct(f_comp["full_schema_compliance_rate"]), _fmt_delta(b_comp["full_schema_compliance_rate"], f_comp["full_schema_compliance_rate"], True)),
+        ("Mean Inference Latency (s)", _fmt_num(b_lat.get("mean_seconds"), 2), _fmt_num(f_lat.get("mean_seconds"), 2), _fmt_delta(b_lat.get("mean_seconds"), f_lat.get("mean_seconds"), False)),
+        ("Median Inference Latency (s)", _fmt_num(b_lat.get("median_seconds"), 2), _fmt_num(f_lat.get("median_seconds"), 2), _fmt_delta(b_lat.get("median_seconds"), f_lat.get("median_seconds"), False)),
+        ("P95 Inference Latency (s)", _fmt_num(b_lat.get("p95_seconds"), 2), _fmt_num(f_lat.get("p95_seconds"), 2), _fmt_delta(b_lat.get("p95_seconds"), f_lat.get("p95_seconds"), False)),
         ("Inference Failures", str(b_fail["inference_failures"]), str(f_fail["inference_failures"]), f"{f_fail['inference_failures'] - b_fail['inference_failures']:+d}"),
         ("Verdict Parse Failures", str(b_fail["verdict_parse_failures"]), str(f_fail["verdict_parse_failures"]), f"{f_fail['verdict_parse_failures'] - b_fail['verdict_parse_failures']:+d}"),
     ]
@@ -336,10 +429,13 @@ def _write_failure_analysis(
     base_eval: list[dict[str, Any]],
     fine_eval: list[dict[str, Any]],
     banner: str,
+    base_summary: dict[str, Any] | None = None,
+    fine_summary: dict[str, Any] | None = None,
 ) -> None:
     fine_by_id = {r["example_id"]: r for r in fine_eval}
     fixed = []
     regressed = []
+    base_parse_or_inf_fail = []
     fine_fp = []
     fine_fn = []
     fine_parse_or_inf_fail = []
@@ -351,6 +447,10 @@ def _write_failure_analysis(
             fixed.append((b, fn))
         elif b["verdict_correct"] and not fn["verdict_correct"]:
             regressed.append((b, fn))
+
+        bp = b["parsed"]
+        if not bp.inference_ok or bp.verdict is None or bp.invalid_bboxes:
+            base_parse_or_inf_fail.append(b)
 
         fp = fn["parsed"]
         if not fp.inference_ok or fp.verdict is None:
@@ -365,6 +465,11 @@ def _write_failure_analysis(
 
     worst_iou.sort(key=lambda r: r["mean_iou_over_gt"])
 
+    b_ov = (base_summary or {}).get("overall") or {}
+    f_ov = (fine_summary or {}).get("overall") or {}
+    b_comp = b_ov.get("structured_output_compliance") or {}
+    f_comp = f_ov.get("structured_output_compliance") or {}
+
     lines = ["# Failure-Case Analysis", ""]
     if banner:
         lines.extend([banner, ""])
@@ -375,6 +480,26 @@ def _write_failure_analysis(
             f"- **Fine-tuned False Positives:** `{len(fine_fp)}`",
             f"- **Fine-tuned False Negatives:** `{len(fine_fn)}`",
             f"- **Fine-tuned Parse/Inference Failures:** `{len(fine_parse_or_inf_fail)}`",
+            f"- **Baseline Parse/Inference/BBox Failures:** `{len(base_parse_or_inf_fail)}`",
+            f"- **Baseline Response Formats:** `{b_comp.get('response_format_counts', {})}` | **Parse Statuses:** `{b_comp.get('parse_status_counts', {})}`",
+            f"- **Fine-Tuned Response Formats:** `{f_comp.get('response_format_counts', {})}` | **Parse Statuses:** `{f_comp.get('parse_status_counts', {})}`",
+            "",
+            "## Baseline Invalid / Unparsed / Partial Outputs (Sample up to 10)",
+            "",
+        ]
+    )
+
+    if not base_parse_or_inf_fail:
+        lines.append("No baseline invalid/unparsed predictions observed.")
+    else:
+        for r in base_parse_or_inf_fail[:10]:
+            p = r["parsed"]
+            lines.append(
+                f"- **`{r['example_id']}` (`{r['category']}`):** format=`{p.response_format}` | status=`{p.parse_status}` | verdict=`{p.verdict}` | invalid_bboxes=`{len(p.invalid_bboxes)}` | errors=`{p.errors}`"
+            )
+
+    lines.extend(
+        [
             "",
             "## Top Fine-Tuned Failure Cases (False Negatives, False Positives, Parse/Inference Failures)",
             "",
@@ -447,6 +572,7 @@ def generate_all_reports(
     cm_fine_png = output_dir / "confusion_matrix_finetuned.png"
     metrics_png = output_dir / "metrics_comparison.png"
     per_cat_png = output_dir / "per_category_f1_comparison.png"
+    latency_comp_png = output_dir / "latency_and_format_comparison.png"
     failure_md = output_dir / "failure_analysis.md"
     report_md = output_dir / "evaluation_report.md"
 
@@ -487,32 +613,55 @@ def generate_all_reports(
         per_cat_png,
         title_prefix=title_prefix,
     )
-    _write_failure_analysis(failure_md, baseline_evaluated, finetuned_evaluated, banner)
+    _plot_latency_and_compliance(
+        baseline_summary["overall"],
+        finetuned_summary["overall"],
+        latency_comp_png,
+        title_prefix=title_prefix,
+    )
+    _write_failure_analysis(
+        failure_md,
+        baseline_evaluated,
+        finetuned_evaluated,
+        banner,
+        base_summary=baseline_summary,
+        fine_summary=finetuned_summary,
+    )
 
     # Per-category table
+    all_cats = sorted(set(baseline_summary["per_category"].keys()) | set(finetuned_summary["per_category"].keys()))
     cat_lines = [
         "| Category | Base Acc | Fine Acc | Base F1 | Fine F1 | Base Mean IoU | Fine Mean IoU |",
         "| :--- | :---: | :---: | :---: | :---: | :---: | :---: |",
     ]
-    for cat in sorted(baseline_summary["per_category"].keys()):
-        bc = baseline_summary["per_category"][cat]
-        fc = finetuned_summary["per_category"][cat]
+    for cat in all_cats:
+        bc = baseline_summary["per_category"].get(cat, {})
+        fc = finetuned_summary["per_category"].get(cat, {})
         cat_lines.append(
-            f"| `{cat}` | {_fmt_pct(bc['classification_end_to_end']['accuracy'])} | "
-            f"{_fmt_pct(fc['classification_end_to_end']['accuracy'])} | "
-            f"{_fmt_pct(bc['classification_end_to_end']['f1_score'])} | "
-            f"{_fmt_pct(fc['classification_end_to_end']['f1_score'])} | "
-            f"{_fmt_num(bc['localization']['mean_iou_over_anomalous_images'])} | "
-            f"{_fmt_num(fc['localization']['mean_iou_over_anomalous_images'])} |"
+            f"| `{cat}` | {_fmt_pct((bc.get('classification_end_to_end') or {}).get('accuracy'))} | "
+            f"{_fmt_pct((fc.get('classification_end_to_end') or {}).get('accuracy'))} | "
+            f"{_fmt_pct((bc.get('classification_end_to_end') or {}).get('f1_score'))} | "
+            f"{_fmt_pct((fc.get('classification_end_to_end') or {}).get('f1_score'))} | "
+            f"{_fmt_num((bc.get('localization') or {}).get('mean_iou_over_anomalous_images'))} | "
+            f"{_fmt_num((fc.get('localization') or {}).get('mean_iou_over_anomalous_images'))} |"
         )
+
+    subset_info = baseline_summary.get("subset_info") or {}
+    subset_line = (
+        f"**Subset Coverage:** `{subset_info.get('evaluated_examples')} / {subset_info.get('total_ground_truth_available')}` examples matched by `example_id`  "
+        if subset_info
+        else ""
+    )
 
     report_lines = [
         f"# {title_prefix}Visual Anomaly Reasoner Evaluation Report",
         "",
         f"**Dataset Split:** `{dataset_label}`  ",
         "**Positive Class:** `Anomalous`  ",
-        "",
     ]
+    if subset_line:
+        report_lines.append(subset_line)
+    report_lines.append("")
     if banner:
         report_lines.extend([banner, ""])
     report_lines.extend(
@@ -529,10 +678,11 @@ def generate_all_reports(
             "",
             f"- Overall metrics comparison: `{metrics_png.name}`",
             f"- Per-category F1 comparison: `{per_cat_png.name}`",
+            f"- Inference latency & format compliance: `{latency_comp_png.name}`",
             f"- Baseline confusion matrix: `{cm_base_png.name}`",
             f"- Fine-tuned confusion matrix: `{cm_fine_png.name}`",
             "",
-            "## 4. Failure Analysis",
+            "## 4. Failure & Format Analysis",
             "",
             f"See [{failure_md.name}]({failure_md.name}) and [{comp_csv.name}]({comp_csv.name}).",
             "",
@@ -550,6 +700,7 @@ def generate_all_reports(
         "confusion_matrix_finetuned_png": str(cm_fine_png),
         "metrics_comparison_png": str(metrics_png),
         "per_category_f1_comparison_png": str(per_cat_png),
+        "latency_and_format_comparison_png": str(latency_comp_png),
         "failure_analysis_md": str(failure_md),
         "evaluation_report_md": str(report_md),
     }

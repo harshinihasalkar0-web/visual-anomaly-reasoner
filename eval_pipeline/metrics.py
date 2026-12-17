@@ -235,6 +235,8 @@ def compute_subset_metrics(
     structured_compliant_count = 0
     field_present_counts: Counter[str] = Counter()
     parse_status_counts: Counter[str] = Counter()
+    response_format_counts: Counter[str] = Counter()
+    latencies: list[float] = []
 
     total_pred_valid_boxes = 0
     total_pred_invalid_boxes = 0
@@ -266,6 +268,10 @@ def compute_subset_metrics(
         pred: ParsedPrediction = rec["parsed"]
 
         parse_status_counts[pred.parse_status] += 1
+        response_format_counts[pred.response_format] += 1
+        lat_val = rec.get("latency_seconds")
+        if isinstance(lat_val, (int, float)) and not isinstance(lat_val, bool) and lat_val == lat_val and lat_val >= 0.0:
+            latencies.append(float(lat_val))
         if pred.structured_compliant:
             structured_compliant_count += 1
         for k in EXPECTED_FIELDS:
@@ -391,10 +397,24 @@ def compute_subset_metrics(
             "full_schema_compliance_count": structured_compliant_count,
             "full_schema_compliance_rate": structured_compliant_count / n,
             "parse_status_counts": dict(parse_status_counts),
+            "response_format_counts": dict(response_format_counts),
             "per_field_presence_rates": {k: field_present_counts[k] / n for k in EXPECTED_FIELDS},
             "coordinate_validity_rate": _safe_div(total_pred_valid_boxes, total_boxes_seen),
         },
+        "inference_latency": {
+            "measured_count": len(latencies),
+            "total_seconds": float(sum(latencies)) if latencies else None,
+            "mean_seconds": float(np.mean(latencies)) if latencies else None,
+            "median_seconds": float(np.median(latencies)) if latencies else None,
+            "p95_seconds": float(np.percentile(latencies, 95)) if latencies else None,
+            "min_seconds": float(min(latencies)) if latencies else None,
+            "max_seconds": float(max(latencies)) if latencies else None,
+        },
     }
+
+
+def _norm_rel_path(p: str | None) -> str:
+    return (p or "").replace("\\", "/").strip()
 
 
 def evaluate_predictions(
@@ -402,20 +422,64 @@ def evaluate_predictions(
     prediction_rows: list[dict[str, Any]],
     *,
     iou_threshold: float = 0.5,
+    allow_subset: bool = True,
+    target_example_ids: set[str] | list[str] | None = None,
 ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
-    """Align predictions to ground-truth rows by example_id and compute overall + per-category metrics."""
-    pred_by_id = {str(r["example_id"]): r for r in prediction_rows}
+    """Align predictions to ground-truth rows by example_id and compute overall + per-category metrics.
+
+    Supports partial/balanced evaluation subsets (e.g. 48 of 120 validation images) by
+    matching predictions by `example_id` (with unique normalized `image_path` fallback).
+    """
+    pred_by_id: dict[str, dict[str, Any]] = {}
+    pred_by_path: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for r in prediction_rows:
+        if "example_id" in r and r["example_id"] is not None:
+            pred_by_id[str(r["example_id"])] = r
+        img_p = _norm_rel_path(r.get("image_path"))
+        if img_p:
+            pred_by_path[img_p].append(r)
+
+    gt_ids = {str(gt["example_id"]) for gt in ground_truth_rows}
+    matched_gt_ids: set[str] = set()
+    resolved_pred_for_gt: dict[str, dict[str, Any]] = {}
+
+    for gt in ground_truth_rows:
+        ex_id = str(gt["example_id"])
+        if ex_id in pred_by_id:
+            resolved_pred_for_gt[ex_id] = pred_by_id[ex_id]
+            matched_gt_ids.add(ex_id)
+        else:
+            norm_p = _norm_rel_path(gt.get("image_path"))
+            cands = pred_by_path.get(norm_p, [])
+            if len(cands) == 1:
+                resolved_pred_for_gt[ex_id] = cands[0]
+                matched_gt_ids.add(ex_id)
+
+    matched_raw_pred_keys = set(resolved_pred_for_gt.keys())
+    unmatched_prediction_ids = sorted(
+        str(r.get("example_id"))
+        for r in prediction_rows
+        if str(r.get("example_id")) not in gt_ids and _norm_rel_path(r.get("image_path")) not in {_norm_rel_path(g.get("image_path")) for g in ground_truth_rows}
+    )
+
+    if target_example_ids is not None:
+        target_set = {str(x) for x in target_example_ids}
+        active_gt_rows = [gt for gt in ground_truth_rows if str(gt["example_id"]) in target_set]
+    elif allow_subset and 0 < len(matched_raw_pred_keys) < len(ground_truth_rows):
+        active_gt_rows = [gt for gt in ground_truth_rows if str(gt["example_id"]) in matched_raw_pred_keys]
+    else:
+        active_gt_rows = list(ground_truth_rows)
 
     evaluated: list[dict[str, Any]] = []
     by_category: dict[str, list[dict[str, Any]]] = defaultdict(list)
 
-    for gt in ground_truth_rows:
+    for gt in active_gt_rows:
         ex_id = str(gt["example_id"])
         gt_parsed = parse_prediction(gt["completion"])
         if gt_parsed.verdict is None:
             raise ValueError(f"Ground truth completion failed to parse for {ex_id}")
 
-        pred_rec = pred_by_id.get(ex_id)
+        pred_rec = resolved_pred_for_gt.get(ex_id)
         if pred_rec is None:
             parsed = parse_prediction(
                 None,
@@ -480,6 +544,13 @@ def evaluate_predictions(
     }
 
     summary = {
+        "subset_info": {
+            "total_ground_truth_available": len(ground_truth_rows),
+            "evaluated_examples": len(active_gt_rows),
+            "is_subset": len(active_gt_rows) < len(ground_truth_rows),
+            "matched_prediction_count": len(matched_raw_pred_keys),
+            "unmatched_prediction_ids": unmatched_prediction_ids,
+        },
         "overall": overall,
         "per_category": per_category,
     }

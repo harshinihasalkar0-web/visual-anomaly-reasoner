@@ -32,6 +32,7 @@ DEFAULT_GENERATION_CONFIG = {
     "temperature": 0.0,
     "top_p": 1.0,
     "max_new_tokens": 512,
+    "enable_thinking": False,
     "seed": 42,
 }
 
@@ -328,6 +329,28 @@ def build_vlm_messages(prompt_text: str, pil_image: Any) -> list[dict[str, Any]]
     ]
 
 
+def format_chat_prompt(
+    processor: Any,
+    messages: list[dict[str, Any]],
+    *,
+    enable_thinking: bool = bool(DEFAULT_GENERATION_CONFIG["enable_thinking"]),
+) -> str:
+    """Format multimodal messages with Qwen chat template and explicit enable_thinking flag."""
+    try:
+        return processor.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+            enable_thinking=enable_thinking,
+        )
+    except TypeError:
+        return processor.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True,
+        )
+
+
 def run_hf_inference(
     *,
     inputs: list[dict[str, Any]],
@@ -409,8 +432,10 @@ def run_hf_inference(
             t0 = time.perf_counter()
             try:
                 messages = build_vlm_messages(item["prompt"], item["image"])
-                text_prompt = processor.apply_chat_template(
-                    messages, tokenize=False, add_generation_prompt=True
+                text_prompt = format_chat_prompt(
+                    processor,
+                    messages,
+                    enable_thinking=bool(DEFAULT_GENERATION_CONFIG["enable_thinking"]),
                 )
                 model_inputs = processor(
                     text=[text_prompt],

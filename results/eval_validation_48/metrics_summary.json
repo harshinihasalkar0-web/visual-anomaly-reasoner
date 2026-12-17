@@ -1,0 +1,2838 @@
+{
+  "is_synthetic_test": false,
+  "dataset_label": "visa_validation.parquet (120 rows) \u2014 48-image matched subset",
+  "baseline": {
+    "subset_info": {
+      "total_ground_truth_available": 120,
+      "evaluated_examples": 48,
+      "is_subset": true,
+      "matched_prediction_count": 48,
+      "unmatched_prediction_ids": []
+    },
+    "overall": {
+      "classification_end_to_end": {
+        "confusion_matrix": {
+          "positive_class": "Anomalous",
+          "tp": 15,
+          "fp": 0,
+          "tn": 24,
+          "fn": 9,
+          "failed_or_unparsed_anomalous": 0,
+          "failed_or_unparsed_normal": 0
+        },
+        "total_examples": 48,
+        "total_gt_anomalous": 24,
+        "total_gt_normal": 24,
+        "accuracy": 0.8125,
+        "precision": 1.0,
+        "recall": 0.625,
+        "specificity": 1.0,
+        "f1_score": 0.7692307692307693,
+        "balanced_accuracy": 0.8125
+      },
+      "classification_valid_parsed_only": {
+        "confusion_matrix": {
+          "positive_class": "Anomalous",
+          "tp": 15,
+          "fp": 0,
+          "tn": 24,
+          "fn": 9,
+          "failed_or_unparsed_anomalous": 0,
+          "failed_or_unparsed_normal": 0
+        },
+        "total_examples": 48,
+        "total_gt_anomalous": 24,
+        "total_gt_normal": 24,
+        "accuracy": 0.8125,
+        "precision": 1.0,
+        "recall": 0.625,
+        "specificity": 1.0,
+        "f1_score": 0.7692307692307693,
+        "balanced_accuracy": 0.8125
+      },
+      "failures": {
+        "total_examples": 48,
+        "inference_failures": 0,
+        "inference_failure_rate": 0.0,
+        "verdict_parse_failures": 0,
+        "verdict_parse_failure_rate": 0.0,
+        "total_failed_or_unparsed": 0
+      },
+      "defect_type_identification": {
+        "gt_anomalous_examples": 24,
+        "exact_match_accuracy": 0.0,
+        "any_token_hit_rate": 0.0,
+        "mean_jaccard_similarity": 0.0
+      },
+      "localization": {
+        "iou_threshold": 0.5,
+        "gt_boxes_total": 29,
+        "pred_valid_boxes_total": 18,
+        "pred_invalid_boxes_total": 0,
+        "tp_boxes": 6,
+        "fp_boxes": 12,
+        "fp_boxes_on_normal_images": 1,
+        "fn_boxes": 23,
+        "localization_precision": 0.3333333333333333,
+        "localization_recall": 0.20689655172413793,
+        "localization_f1": 0.2553191489361702,
+        "mean_iou_over_anomalous_images": 0.27441708373222523,
+        "mean_iou_matched_tp_boxes": 0.842949772595695
+      },
+      "affected_area_error": {
+        "area_parsed_count": 26,
+        "area_parsed_rate": 0.5416666666666666,
+        "mae_pct_points": 0.5257692307692308,
+        "rmse_pct_points": 1.0889850602916742,
+        "mean_signed_error_pct_points": 0.47115384615384615,
+        "anomalous_only_mae_pct_points": 0.8041176470588235
+      },
+      "structured_output_compliance": {
+        "full_schema_compliance_count": 0,
+        "full_schema_compliance_rate": 0.0,
+        "parse_status_counts": {
+          "partial": 48
+        },
+        "response_format_counts": {
+          "plain_text": 23,
+          "json": 25
+        },
+        "per_field_presence_rates": {
+          "verdict": 0.020833333333333332,
+          "object_category": 0.0,
+          "defect_types": 0.5416666666666666,
+          "affected_area_pct": 0.5416666666666666,
+          "defect_regions": 0.5416666666666666,
+          "bboxes": 0.5,
+          "summary": 0.0
+        },
+        "coordinate_validity_rate": 1.0
+      },
+      "inference_latency": {
+        "measured_count": 48,
+        "total_seconds": 3213.9170000000013,
+        "mean_seconds": 66.95660416666666,
+        "median_seconds": 66.1665,
+        "p95_seconds": 74.5605,
+        "min_seconds": 60.475,
+        "max_seconds": 78.879
+      }
+    },
+    "per_category": {
+      "candle": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 3,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 2,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 3,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.11349547997849306,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.315,
+          "rmse_pct_points": 0.5867282164682384,
+          "mean_signed_error_pct_points": 0.315,
+          "anomalous_only_mae_pct_points": 0.63
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "json": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 267.05100000000004,
+          "mean_seconds": 66.76275000000001,
+          "median_seconds": 66.9015,
+          "p95_seconds": 70.2548,
+          "min_seconds": 62.839,
+          "max_seconds": 70.409
+        }
+      },
+      "capsules": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 2,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "f1_score": null,
+          "balanced_accuracy": 0.5
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 2,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "f1_score": null,
+          "balanced_accuracy": 0.5
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 5,
+          "pred_valid_boxes_total": 0,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 5,
+          "localization_precision": null,
+          "localization_recall": 0.0,
+          "localization_f1": null,
+          "mean_iou_over_anomalous_images": 0.0,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 0,
+          "area_parsed_rate": 0.0,
+          "mae_pct_points": null,
+          "rmse_pct_points": null,
+          "mean_signed_error_pct_points": null,
+          "anomalous_only_mae_pct_points": null
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "plain_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 0.0,
+            "affected_area_pct": 0.0,
+            "defect_regions": 0.0,
+            "bboxes": 0.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": null
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 253.08500000000004,
+          "mean_seconds": 63.27125000000001,
+          "median_seconds": 63.7685,
+          "p95_seconds": 64.25675,
+          "min_seconds": 61.235,
+          "max_seconds": 64.313
+        }
+      },
+      "cashew": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 1,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 1,
+          "localization_precision": 1.0,
+          "localization_recall": 0.5,
+          "localization_f1": 0.6666666666666666,
+          "mean_iou_over_anomalous_images": 0.48493975903614456,
+          "mean_iou_matched_tp_boxes": 0.9698795180722891
+        },
+        "affected_area_error": {
+          "area_parsed_count": 1,
+          "area_parsed_rate": 0.25,
+          "mae_pct_points": 0.7100000000000001,
+          "rmse_pct_points": 0.7100000000000001,
+          "mean_signed_error_pct_points": 0.7100000000000001,
+          "anomalous_only_mae_pct_points": 0.7100000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "plain_text": 3,
+            "json": 1
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 0.25,
+            "affected_area_pct": 0.25,
+            "defect_regions": 0.25,
+            "bboxes": 0.25,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 279.281,
+          "mean_seconds": 69.82025,
+          "median_seconds": 68.471,
+          "p95_seconds": 73.4975,
+          "min_seconds": 68.006,
+          "max_seconds": 74.333
+        }
+      },
+      "chewinggum": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 2,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 0,
+          "localization_precision": 1.0,
+          "localization_recall": 1.0,
+          "localization_f1": 1.0,
+          "mean_iou_over_anomalous_images": 0.8920204217130125,
+          "mean_iou_matched_tp_boxes": 0.8920204217130125
+        },
+        "affected_area_error": {
+          "area_parsed_count": 2,
+          "area_parsed_rate": 0.5,
+          "mae_pct_points": 0.5800000000000001,
+          "rmse_pct_points": 0.620322496770833,
+          "mean_signed_error_pct_points": 0.21999999999999997,
+          "anomalous_only_mae_pct_points": 0.5800000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "json": 2,
+            "plain_text": 2
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 0.5,
+            "affected_area_pct": 0.5,
+            "defect_regions": 0.5,
+            "bboxes": 0.5,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 269.825,
+          "mean_seconds": 67.45625,
+          "median_seconds": 67.102,
+          "p95_seconds": 74.26870000000001,
+          "min_seconds": 60.938,
+          "max_seconds": 74.683
+        }
+      },
+      "fryum": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 2,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.3809730062426626,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 1.6875,
+          "rmse_pct_points": 2.490045180313,
+          "mean_signed_error_pct_points": 1.6875,
+          "anomalous_only_mae_pct_points": 3.375
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "json": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 273.646,
+          "mean_seconds": 68.4115,
+          "median_seconds": 68.5215,
+          "p95_seconds": 72.2838,
+          "min_seconds": 64.054,
+          "max_seconds": 72.549
+        }
+      },
+      "macaroni1": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 3,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 3,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.07166808354525842,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.2725,
+          "rmse_pct_points": 0.5302122216622321,
+          "mean_signed_error_pct_points": 0.2575,
+          "anomalous_only_mae_pct_points": 0.545
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "json": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 278.687,
+          "mean_seconds": 69.67175,
+          "median_seconds": 67.8,
+          "p95_seconds": 77.68995,
+          "min_seconds": 64.208,
+          "max_seconds": 78.879
+        }
+      },
+      "macaroni2": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 1,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.01458015773079727,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.3025,
+          "rmse_pct_points": 0.5710735504293645,
+          "mean_signed_error_pct_points": 0.26749999999999996,
+          "anomalous_only_mae_pct_points": 0.605
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "json": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 265.293,
+          "mean_seconds": 66.32325,
+          "median_seconds": 64.4945,
+          "p95_seconds": 71.0942,
+          "min_seconds": 64.101,
+          "max_seconds": 72.203
+        }
+      },
+      "pcb1": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 1,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.1682983682983683,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 2,
+          "area_parsed_rate": 0.5,
+          "mae_pct_points": 0.53,
+          "rmse_pct_points": 0.658027355054484,
+          "mean_signed_error_pct_points": 0.38999999999999996,
+          "anomalous_only_mae_pct_points": 0.53
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "plain_text": 2,
+            "json": 2
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 0.5,
+            "affected_area_pct": 0.5,
+            "defect_regions": 0.5,
+            "bboxes": 0.5,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 259.951,
+          "mean_seconds": 64.98775,
+          "median_seconds": 64.1095,
+          "p95_seconds": 70.26175,
+          "min_seconds": 60.475,
+          "max_seconds": 71.257
+        }
+      },
+      "pcb2": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 1,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 1,
+          "localization_precision": 1.0,
+          "localization_recall": 0.5,
+          "localization_f1": 0.6666666666666666,
+          "mean_iou_over_anomalous_images": 0.3760358342665174,
+          "mean_iou_matched_tp_boxes": 0.7520716685330348
+        },
+        "affected_area_error": {
+          "area_parsed_count": 1,
+          "area_parsed_rate": 0.25,
+          "mae_pct_points": 0.28,
+          "rmse_pct_points": 0.28,
+          "mean_signed_error_pct_points": 0.28,
+          "anomalous_only_mae_pct_points": 0.28
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "plain_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 0.25,
+            "affected_area_pct": 0.25,
+            "defect_regions": 0.25,
+            "bboxes": 0.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 255.925,
+          "mean_seconds": 63.98125,
+          "median_seconds": 62.0445,
+          "p95_seconds": 69.05019999999999,
+          "min_seconds": 61.578,
+          "max_seconds": 70.258
+        }
+      },
+      "pcb3": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 1,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 1,
+          "localization_precision": 1.0,
+          "localization_recall": 0.5,
+          "localization_f1": 0.6666666666666666,
+          "mean_iou_over_anomalous_images": 0.42918663610474406,
+          "mean_iou_matched_tp_boxes": 0.8583732722094881
+        },
+        "affected_area_error": {
+          "area_parsed_count": 1,
+          "area_parsed_rate": 0.25,
+          "mae_pct_points": 0.03999999999999998,
+          "rmse_pct_points": 0.03999999999999998,
+          "mean_signed_error_pct_points": 0.03999999999999998,
+          "anomalous_only_mae_pct_points": 0.03999999999999998
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "plain_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 0.25,
+            "affected_area_pct": 0.25,
+            "defect_regions": 0.25,
+            "bboxes": 0.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 257.866,
+          "mean_seconds": 64.4665,
+          "median_seconds": 61.712999999999994,
+          "p95_seconds": 71.3978,
+          "min_seconds": 61.385,
+          "max_seconds": 73.055
+        }
+      },
+      "pcb4": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 2,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "f1_score": null,
+          "balanced_accuracy": 0.5
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 2,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "f1_score": null,
+          "balanced_accuracy": 0.5
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 3,
+          "pred_valid_boxes_total": 0,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 3,
+          "localization_precision": null,
+          "localization_recall": 0.0,
+          "localization_f1": null,
+          "mean_iou_over_anomalous_images": 0.0,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 0,
+          "area_parsed_rate": 0.0,
+          "mae_pct_points": null,
+          "rmse_pct_points": null,
+          "mean_signed_error_pct_points": null,
+          "anomalous_only_mae_pct_points": null
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "plain_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.0,
+            "object_category": 0.0,
+            "defect_types": 0.0,
+            "affected_area_pct": 0.0,
+            "defect_regions": 0.0,
+            "bboxes": 0.0,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": null
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 271.14599999999996,
+          "mean_seconds": 67.78649999999999,
+          "median_seconds": 67.678,
+          "p95_seconds": 68.26809999999999,
+          "min_seconds": 67.422,
+          "max_seconds": 68.368
+        }
+      },
+      "pipe_fryum": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 4,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 1,
+          "fp_boxes": 3,
+          "fp_boxes_on_normal_images": 1,
+          "fn_boxes": 1,
+          "localization_precision": 0.25,
+          "localization_recall": 0.5,
+          "localization_f1": 0.3333333333333333,
+          "mean_iou_over_anomalous_images": 0.36180725787070417,
+          "mean_iou_matched_tp_boxes": 0.6933333333333334
+        },
+        "affected_area_error": {
+          "area_parsed_count": 3,
+          "area_parsed_rate": 0.75,
+          "mae_pct_points": 0.036666666666666674,
+          "rmse_pct_points": 0.04509249752822895,
+          "mean_signed_error_pct_points": -0.036666666666666674,
+          "anomalous_only_mae_pct_points": 0.05500000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 0,
+          "full_schema_compliance_rate": 0.0,
+          "parse_status_counts": {
+            "partial": 4
+          },
+          "response_format_counts": {
+            "json": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 0.25,
+            "object_category": 0.0,
+            "defect_types": 0.75,
+            "affected_area_pct": 0.75,
+            "defect_regions": 0.75,
+            "bboxes": 0.75,
+            "summary": 0.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 282.161,
+          "mean_seconds": 70.54025,
+          "median_seconds": 68.9675,
+          "p95_seconds": 77.1764,
+          "min_seconds": 66.071,
+          "max_seconds": 78.155
+        }
+      }
+    }
+  },
+  "finetuned": {
+    "subset_info": {
+      "total_ground_truth_available": 120,
+      "evaluated_examples": 48,
+      "is_subset": true,
+      "matched_prediction_count": 48,
+      "unmatched_prediction_ids": []
+    },
+    "overall": {
+      "classification_end_to_end": {
+        "confusion_matrix": {
+          "positive_class": "Anomalous",
+          "tp": 17,
+          "fp": 1,
+          "tn": 23,
+          "fn": 7,
+          "failed_or_unparsed_anomalous": 0,
+          "failed_or_unparsed_normal": 0
+        },
+        "total_examples": 48,
+        "total_gt_anomalous": 24,
+        "total_gt_normal": 24,
+        "accuracy": 0.8333333333333334,
+        "precision": 0.9444444444444444,
+        "recall": 0.7083333333333334,
+        "specificity": 0.9583333333333334,
+        "f1_score": 0.8095238095238096,
+        "balanced_accuracy": 0.8333333333333334
+      },
+      "classification_valid_parsed_only": {
+        "confusion_matrix": {
+          "positive_class": "Anomalous",
+          "tp": 17,
+          "fp": 1,
+          "tn": 23,
+          "fn": 7,
+          "failed_or_unparsed_anomalous": 0,
+          "failed_or_unparsed_normal": 0
+        },
+        "total_examples": 48,
+        "total_gt_anomalous": 24,
+        "total_gt_normal": 24,
+        "accuracy": 0.8333333333333334,
+        "precision": 0.9444444444444444,
+        "recall": 0.7083333333333334,
+        "specificity": 0.9583333333333334,
+        "f1_score": 0.8095238095238096,
+        "balanced_accuracy": 0.8333333333333334
+      },
+      "failures": {
+        "total_examples": 48,
+        "inference_failures": 0,
+        "inference_failure_rate": 0.0,
+        "verdict_parse_failures": 0,
+        "verdict_parse_failure_rate": 0.0,
+        "total_failed_or_unparsed": 0
+      },
+      "defect_type_identification": {
+        "gt_anomalous_examples": 24,
+        "exact_match_accuracy": 0.2916666666666667,
+        "any_token_hit_rate": 0.3333333333333333,
+        "mean_jaccard_similarity": 0.3020833333333333
+      },
+      "localization": {
+        "iou_threshold": 0.5,
+        "gt_boxes_total": 29,
+        "pred_valid_boxes_total": 18,
+        "pred_invalid_boxes_total": 0,
+        "tp_boxes": 5,
+        "fp_boxes": 13,
+        "fp_boxes_on_normal_images": 1,
+        "fn_boxes": 24,
+        "localization_precision": 0.2777777777777778,
+        "localization_recall": 0.1724137931034483,
+        "localization_f1": 0.21276595744680854,
+        "mean_iou_over_anomalous_images": 0.20513274285731808,
+        "mean_iou_matched_tp_boxes": 0.8423672753123082
+      },
+      "affected_area_error": {
+        "area_parsed_count": 48,
+        "area_parsed_rate": 1.0,
+        "mae_pct_points": 0.42874999999999996,
+        "rmse_pct_points": 2.064210906537088,
+        "mean_signed_error_pct_points": -0.38875,
+        "anomalous_only_mae_pct_points": 0.8574999999999999
+      },
+      "structured_output_compliance": {
+        "full_schema_compliance_count": 48,
+        "full_schema_compliance_rate": 1.0,
+        "parse_status_counts": {
+          "valid": 48
+        },
+        "response_format_counts": {
+          "structured_text": 48
+        },
+        "per_field_presence_rates": {
+          "verdict": 1.0,
+          "object_category": 1.0,
+          "defect_types": 1.0,
+          "affected_area_pct": 1.0,
+          "defect_regions": 1.0,
+          "bboxes": 1.0,
+          "summary": 1.0
+        },
+        "coordinate_validity_rate": 1.0
+      },
+      "inference_latency": {
+        "measured_count": 48,
+        "total_seconds": 3535.044,
+        "mean_seconds": 73.64675,
+        "median_seconds": 70.4675,
+        "p95_seconds": 82.45769999999999,
+        "min_seconds": 67.234,
+        "max_seconds": 89.953
+      }
+    },
+    "per_category": {
+      "candle": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.5,
+          "mean_jaccard_similarity": 0.125
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 3,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 2,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 3,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.14699048807110557,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.18,
+          "rmse_pct_points": 0.29470324056582753,
+          "mean_signed_error_pct_points": 0.10499999999999998,
+          "anomalous_only_mae_pct_points": 0.36
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 291.425,
+          "mean_seconds": 72.85625,
+          "median_seconds": 72.53200000000001,
+          "p95_seconds": 78.90095,
+          "min_seconds": 67.234,
+          "max_seconds": 79.127
+        }
+      },
+      "capsules": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 2,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "f1_score": null,
+          "balanced_accuracy": 0.5
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 0,
+            "fp": 0,
+            "tn": 2,
+            "fn": 2,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": null,
+          "recall": 0.0,
+          "specificity": 1.0,
+          "f1_score": null,
+          "balanced_accuracy": 0.5
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 5,
+          "pred_valid_boxes_total": 0,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 5,
+          "localization_precision": null,
+          "localization_recall": 0.0,
+          "localization_f1": null,
+          "mean_iou_over_anomalous_images": 0.0,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.13,
+          "rmse_pct_points": 0.255049014897137,
+          "mean_signed_error_pct_points": -0.13,
+          "anomalous_only_mae_pct_points": 0.26
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": null
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 274.799,
+          "mean_seconds": 68.69975,
+          "median_seconds": 68.4585,
+          "p95_seconds": 69.75695,
+          "min_seconds": 67.941,
+          "max_seconds": 69.941
+        }
+      },
+      "cashew": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 1,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.03417990601924368,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.037500000000000006,
+          "rmse_pct_points": 0.053150729063673255,
+          "mean_signed_error_pct_points": 0.0025000000000000022,
+          "anomalous_only_mae_pct_points": 0.07500000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 292.94500000000005,
+          "mean_seconds": 73.23625000000001,
+          "median_seconds": 70.8755,
+          "p95_seconds": 79.07034999999999,
+          "min_seconds": 70.679,
+          "max_seconds": 80.515
+        }
+      },
+      "chewinggum": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 1.0,
+          "any_token_hit_rate": 1.0,
+          "mean_jaccard_similarity": 1.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 2,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 0,
+          "localization_precision": 1.0,
+          "localization_recall": 1.0,
+          "localization_f1": 1.0,
+          "mean_iou_over_anomalous_images": 0.8851408543374459,
+          "mean_iou_matched_tp_boxes": 0.8851408543374459
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.020000000000000018,
+          "rmse_pct_points": 0.03162277660168382,
+          "mean_signed_error_pct_points": 0.020000000000000018,
+          "anomalous_only_mae_pct_points": 0.040000000000000036
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 299.862,
+          "mean_seconds": 74.9655,
+          "median_seconds": 74.78450000000001,
+          "p95_seconds": 80.84355000000001,
+          "min_seconds": 69.155,
+          "max_seconds": 81.138
+        }
+      },
+      "fryum": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 2,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.2088016660968972,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 3.5324999999999998,
+          "rmse_pct_points": 6.985458109530111,
+          "mean_signed_error_pct_points": -3.5324999999999998,
+          "anomalous_only_mae_pct_points": 7.0649999999999995
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 297.967,
+          "mean_seconds": 74.49175,
+          "median_seconds": 74.7465,
+          "p95_seconds": 79.4893,
+          "min_seconds": 68.862,
+          "max_seconds": 79.612
+        }
+      },
+      "macaroni1": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 2,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.01169492312275644,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.020000000000000004,
+          "rmse_pct_points": 0.03535533905932738,
+          "mean_signed_error_pct_points": -0.015000000000000001,
+          "anomalous_only_mae_pct_points": 0.04000000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 302.011,
+          "mean_seconds": 75.50275,
+          "median_seconds": 75.394,
+          "p95_seconds": 82.34575,
+          "min_seconds": 68.524,
+          "max_seconds": 82.699
+        }
+      },
+      "macaroni2": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 1,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.014704244179570012,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.045000000000000005,
+          "rmse_pct_points": 0.0651920240520265,
+          "mean_signed_error_pct_points": 0.010000000000000002,
+          "anomalous_only_mae_pct_points": 0.09000000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 290.265,
+          "mean_seconds": 72.56625,
+          "median_seconds": 70.131,
+          "p95_seconds": 78.7533,
+          "min_seconds": 69.741,
+          "max_seconds": 80.262
+        }
+      },
+      "pcb1": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.0,
+          "any_token_hit_rate": 0.0,
+          "mean_jaccard_similarity": 0.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 1,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 1,
+          "localization_precision": 1.0,
+          "localization_recall": 0.5,
+          "localization_f1": 0.6666666666666666,
+          "mean_iou_over_anomalous_images": 0.2979214780600462,
+          "mean_iou_matched_tp_boxes": 0.5958429561200924
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.045000000000000005,
+          "rmse_pct_points": 0.07280109889280519,
+          "mean_signed_error_pct_points": -0.025,
+          "anomalous_only_mae_pct_points": 0.09000000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 298.595,
+          "mean_seconds": 74.64875,
+          "median_seconds": 69.9855,
+          "p95_seconds": 86.95854999999999,
+          "min_seconds": 68.671,
+          "max_seconds": 89.953
+        }
+      },
+      "pcb2": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": 0.5,
+          "recall": 0.5,
+          "specificity": 0.5,
+          "f1_score": 0.5,
+          "balanced_accuracy": 0.5
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 1,
+            "tn": 1,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.5,
+          "precision": 0.5,
+          "recall": 0.5,
+          "specificity": 0.5,
+          "f1_score": 0.5,
+          "balanced_accuracy": 0.5
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.5,
+          "any_token_hit_rate": 0.5,
+          "mean_jaccard_similarity": 0.5
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 2,
+          "fp_boxes_on_normal_images": 1,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.1484375,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.052500000000000005,
+          "rmse_pct_points": 0.08381527307120105,
+          "mean_signed_error_pct_points": -0.027499999999999997,
+          "anomalous_only_mae_pct_points": 0.10500000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 301.8,
+          "mean_seconds": 75.45,
+          "median_seconds": 75.101,
+          "p95_seconds": 81.40645,
+          "min_seconds": 69.964,
+          "max_seconds": 81.634
+        }
+      },
+      "pcb3": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 1,
+            "fp": 0,
+            "tn": 2,
+            "fn": 1,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 0.75,
+          "precision": 1.0,
+          "recall": 0.5,
+          "specificity": 1.0,
+          "f1_score": 0.6666666666666666,
+          "balanced_accuracy": 0.75
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.5,
+          "any_token_hit_rate": 0.5,
+          "mean_jaccard_similarity": 0.5
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 1,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 1,
+          "fp_boxes": 0,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 1,
+          "localization_precision": 1.0,
+          "localization_recall": 0.5,
+          "localization_f1": 0.6666666666666666,
+          "mean_iou_over_anomalous_images": 0.4647397094430993,
+          "mean_iou_matched_tp_boxes": 0.9294794188861986
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.42250000000000004,
+          "rmse_pct_points": 0.8012646254515422,
+          "mean_signed_error_pct_points": -0.42250000000000004,
+          "anomalous_only_mae_pct_points": 0.8450000000000001
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 287.986,
+          "mean_seconds": 71.9965,
+          "median_seconds": 70.668,
+          "p95_seconds": 76.9327,
+          "min_seconds": 68.643,
+          "max_seconds": 78.007
+        }
+      },
+      "pcb4": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 0.5,
+          "any_token_hit_rate": 0.5,
+          "mean_jaccard_similarity": 0.5
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 3,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 1,
+          "fp_boxes": 1,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.5,
+          "localization_recall": 0.3333333333333333,
+          "localization_f1": 0.4,
+          "mean_iou_over_anomalous_images": 0.22905807322008953,
+          "mean_iou_matched_tp_boxes": 0.9162322928803581
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.655,
+          "rmse_pct_points": 1.2325988804148735,
+          "mean_signed_error_pct_points": -0.655,
+          "anomalous_only_mae_pct_points": 1.31
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 292.13,
+          "mean_seconds": 73.0325,
+          "median_seconds": 72.8655,
+          "p95_seconds": 77.9275,
+          "min_seconds": 68.26,
+          "max_seconds": 78.139
+        }
+      },
+      "pipe_fryum": {
+        "classification_end_to_end": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "classification_valid_parsed_only": {
+          "confusion_matrix": {
+            "positive_class": "Anomalous",
+            "tp": 2,
+            "fp": 0,
+            "tn": 2,
+            "fn": 0,
+            "failed_or_unparsed_anomalous": 0,
+            "failed_or_unparsed_normal": 0
+          },
+          "total_examples": 4,
+          "total_gt_anomalous": 2,
+          "total_gt_normal": 2,
+          "accuracy": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "specificity": 1.0,
+          "f1_score": 1.0,
+          "balanced_accuracy": 1.0
+        },
+        "failures": {
+          "total_examples": 4,
+          "inference_failures": 0,
+          "inference_failure_rate": 0.0,
+          "verdict_parse_failures": 0,
+          "verdict_parse_failure_rate": 0.0,
+          "total_failed_or_unparsed": 0
+        },
+        "defect_type_identification": {
+          "gt_anomalous_examples": 2,
+          "exact_match_accuracy": 1.0,
+          "any_token_hit_rate": 1.0,
+          "mean_jaccard_similarity": 1.0
+        },
+        "localization": {
+          "iou_threshold": 0.5,
+          "gt_boxes_total": 2,
+          "pred_valid_boxes_total": 2,
+          "pred_invalid_boxes_total": 0,
+          "tp_boxes": 0,
+          "fp_boxes": 2,
+          "fp_boxes_on_normal_images": 0,
+          "fn_boxes": 2,
+          "localization_precision": 0.0,
+          "localization_recall": 0.0,
+          "localization_f1": 0.0,
+          "mean_iou_over_anomalous_images": 0.019924071737563085,
+          "mean_iou_matched_tp_boxes": null
+        },
+        "affected_area_error": {
+          "area_parsed_count": 4,
+          "area_parsed_rate": 1.0,
+          "mae_pct_points": 0.005000000000000001,
+          "rmse_pct_points": 0.010000000000000002,
+          "mean_signed_error_pct_points": 0.005000000000000001,
+          "anomalous_only_mae_pct_points": 0.010000000000000002
+        },
+        "structured_output_compliance": {
+          "full_schema_compliance_count": 4,
+          "full_schema_compliance_rate": 1.0,
+          "parse_status_counts": {
+            "valid": 4
+          },
+          "response_format_counts": {
+            "structured_text": 4
+          },
+          "per_field_presence_rates": {
+            "verdict": 1.0,
+            "object_category": 1.0,
+            "defect_types": 1.0,
+            "affected_area_pct": 1.0,
+            "defect_regions": 1.0,
+            "bboxes": 1.0,
+            "summary": 1.0
+          },
+          "coordinate_validity_rate": 1.0
+        },
+        "inference_latency": {
+          "measured_count": 4,
+          "total_seconds": 305.259,
+          "mean_seconds": 76.31475,
+          "median_seconds": 76.301,
+          "p95_seconds": 82.52529999999999,
+          "min_seconds": 70.081,
+          "max_seconds": 82.576
+        }
+      }
+    }
+  }
+}

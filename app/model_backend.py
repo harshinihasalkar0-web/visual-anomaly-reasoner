@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import sys
 import time
@@ -25,6 +26,7 @@ from eval_pipeline.inference import (  # noqa: E402
     DEFAULT_BASE_MODEL,
     DEFAULT_GENERATION_CONFIG,
     build_vlm_messages,
+    format_chat_prompt,
     verify_checkpoint_dir,
     verify_runtime_base_model_compatibility,
 )
@@ -69,6 +71,7 @@ class LoadedModelSlot:
     processor: Any = None
     model: Any = None
     checkpoint_info: dict[str, Any] | None = None
+    use_disable_adapter: bool = False
 
 
 @dataclass
@@ -245,12 +248,93 @@ class ModelManager:
             )
         return self.finetuned
 
+    def attach_loaded_models(
+        self,
+        *,
+        finetuned_model: Any,
+        processor: Any,
+        base_model_id: str = DEFAULT_BASE_MODEL,
+        adapter_dir: str | Path | None = None,
+        precision: str = "4bit",
+        use_disable_adapter_for_baseline: bool = True,
+    ) -> tuple[LoadedModelSlot, LoadedModelSlot]:
+        """Reuse an already-loaded PeftModel and processor (e.g., on Kaggle T4 x2).
+
+        When `use_disable_adapter_for_baseline=True`, Baseline predictions run using
+        `finetuned_model.disable_adapter()` instead of loading a second 9B model.
+        """
+        if finetuned_model is None or processor is None:
+            raise ValueError("finetuned_model and processor must both be non-None")
+
+        ckpt_info: dict[str, Any] | None = None
+        adapter_str = str(adapter_dir) if adapter_dir is not None else None
+        if adapter_dir is not None and Path(adapter_dir).is_dir():
+            try:
+                meta = verify_checkpoint_dir(Path(adapter_dir), expected_base_model=base_model_id)
+                ckpt_info = {
+                    "peft_type": meta.peft_type,
+                    "base_model_name_or_path": meta.base_model_name_or_path,
+                    "resolved_base_model": meta.resolved_base_model,
+                    "revision": meta.revision,
+                    "transformers_version": meta.transformers_version,
+                    "lora_r": meta.lora_r,
+                    "lora_alpha": meta.lora_alpha,
+                    "target_modules": meta.target_modules,
+                    "files_present": meta.files_present,
+                    "tensor_count": meta.tensor_count,
+                    "safetensors_exact_byte_match": meta.safetensors_exact_byte_match,
+                    "architecture_verified": meta.architecture_verified,
+                    "dimensions_verified": meta.dimensions_verified,
+                    "alias_used": meta.alias_used,
+                    "alias_warning": meta.alias_warning,
+                }
+            except Exception:
+                ckpt_info = None
+
+        alias_note = (
+            f" [alias: {ckpt_info['base_model_name_or_path']}]"
+            if ckpt_info and ckpt_info.get("alias_used")
+            else ""
+        )
+        self.finetuned = LoadedModelSlot(
+            role="finetuned",
+            connected=True,
+            model_id=base_model_id,
+            adapter_dir=adapter_str,
+            precision=precision,
+            status_message=f"Connected (reused loaded {base_model_id} + LoRA{alias_note}, {precision})",
+            processor=processor,
+            model=finetuned_model,
+            checkpoint_info=ckpt_info,
+            use_disable_adapter=False,
+        )
+
+        if use_disable_adapter_for_baseline:
+            if not hasattr(finetuned_model, "disable_adapter"):
+                raise ValueError(
+                    "finetuned_model does not expose .disable_adapter() required for single-model baseline comparison"
+                )
+            self.baseline = LoadedModelSlot(
+                role="baseline",
+                connected=True,
+                model_id=base_model_id,
+                adapter_dir=adapter_str,
+                precision=precision,
+                status_message=f"Connected ({base_model_id}, {precision} via disable_adapter())",
+                processor=processor,
+                model=finetuned_model,
+                use_disable_adapter=True,
+            )
+
+        return self.baseline, self.finetuned
+
     def _run_slot_inference(
         self,
         slot: LoadedModelSlot,
         pil_image: Image.Image,
         category: str,
-        max_new_tokens: int = DEFAULT_GENERATION_CONFIG["max_new_tokens"],
+        max_new_tokens: int = int(DEFAULT_GENERATION_CONFIG["max_new_tokens"]),
+        enable_thinking: bool = bool(DEFAULT_GENERATION_CONFIG["enable_thinking"]),
     ) -> InspectionResult:
         prompt = build_inspection_prompt(category)
         if not slot.connected or slot.model is None or slot.processor is None:
@@ -270,21 +354,33 @@ class ModelManager:
 
             rgb = pil_image.convert("RGB")
             messages = build_vlm_messages(prompt, rgb)
-            text_prompt = slot.processor.apply_chat_template(
-                messages, tokenize=False, add_generation_prompt=True
+            text_prompt = format_chat_prompt(
+                slot.processor,
+                messages,
+                enable_thinking=enable_thinking,
             )
+            try:
+                target_device = slot.model.device
+            except AttributeError:
+                target_device = next(slot.model.parameters()).device
+
             model_inputs = slot.processor(
                 text=[text_prompt],
                 images=[rgb],
                 padding=True,
                 return_tensors="pt",
-            ).to(slot.model.device)
+            ).to(target_device)
 
-            with torch.inference_mode():
+            adapter_ctx = (
+                slot.model.disable_adapter()
+                if slot.use_disable_adapter
+                else contextlib.nullcontext()
+            )
+            with adapter_ctx, torch.inference_mode():
                 generated_ids = slot.model.generate(
                     **model_inputs,
                     max_new_tokens=max_new_tokens,
-                    do_sample=False,
+                    do_sample=bool(DEFAULT_GENERATION_CONFIG["do_sample"]),
                 )
 
             prompt_len = model_inputs["input_ids"].shape[1]

@@ -18,18 +18,25 @@ EXAMPLES_CACHE_DIR = ROOT / "outputs" / "app_examples"
 
 def prepare_validation_examples(
     max_examples: int = 12,
+    parquet_path: str | Path | None = None,
 ) -> list[list[Any]]:
     """Extract up to `max_examples` diverse held-out validation images into outputs/app_examples/.
 
     Returns Gradio Examples pairs `[image_filepath, category]` — NEVER exposing
     ground-truth labels, verdicts, or masks to the UI prompt or example metadata.
     """
-    parquet_path = ROOT / "outputs" / "visa_validation.parquet"
-    if not parquet_path.is_file():
+    resolved_parquet = Path(parquet_path) if parquet_path is not None else (ROOT / "outputs" / "visa_validation.parquet")
+    if not resolved_parquet.is_file():
         return []
 
-    EXAMPLES_CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    inputs, gt = load_validation_parquet(parquet_path=parquet_path, decode_images=True)
+    cache_dir = EXAMPLES_CACHE_DIR
+    try:
+        cache_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        cache_dir = Path("/tmp/var_app_examples")
+        cache_dir.mkdir(parents=True, exist_ok=True)
+
+    inputs, gt = load_validation_parquet(parquet_path=resolved_parquet, decode_images=True)
 
     chosen: list[list[Any]] = []
     seen_categories: set[str] = set()
@@ -52,7 +59,7 @@ def prepare_validation_examples(
                 normal_picked += 1
             else:
                 anom_picked += 1
-            out_path = EXAMPLES_CACHE_DIR / f"val_example_{len(chosen):02d}_{cat}.jpg"
+            out_path = cache_dir / f"val_example_{len(chosen):02d}_{cat}.jpg"
             if not out_path.is_file():
                 item["image"].save(out_path, format="JPEG", quality=92)
             chosen.append([str(out_path), cat])

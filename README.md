@@ -2,7 +2,7 @@
 
 Industrial multimodal visual anomaly detection, localization, and structured defect reasoning built on **Qwen3.5-9B**, **Adaption AI** (Adaptive Data + AutoScientist LoRA SFT), and the **VisA** benchmark dataset.
 
-> **Evaluation Status Notice:** Independent Baseline (`Qwen/Qwen3.5-9B`) vs. Fine-Tuned (`Qwen/Qwen3.5-9B` + Adaption LoRA) inference is **currently running on Kaggle**. This repository contains **no fabricated accuracy, F1, or IoU scores**. Local evaluation artifacts and unit tests strictly exercise labelled synthetic fixtures until Kaggle inference outputs are scored.
+> **Evaluation Scope Notice:** All metrics and charts reported below are **independently reproduced** from `baseline_48_predictions.jsonl` and `finetuned_48_predictions.jsonl` against verified ground truth in `outputs/visa_validation.parquet`. This benchmark covers a **balanced 48-image subset** (`24` Normal / `24` Anomalous across 12 categories)—**not** the complete 120-image validation set and **not** the untouched 4,328-image official VisA test benchmark (`split_csv/2cls_highshot.csv`).
 
 ---
 
@@ -135,9 +135,54 @@ Because the exported adapter references `togethercomputer/Qwen3.5-9B` while infe
 | :--- | :--- | :--- |
 | **Dataset Pipeline** | `1,320` train / `120` val Parquet generation, `4,328` official test preservation, hash checks | Final benchmark scoring on official test predictions |
 | **Adaption Workflow** | Smoke uploads, Adaptive Data (`1,320` rows), AutoScientist LoRA export inspection | — |
-| **Checkpoint Verification** | `.tgz`/`.zst` extraction, `config.json` & `.safetensors` verification, alias guardrails (`inspect_checkpoint.py`) | Runtime `PeftModel` attachment & empirical output parity check on Kaggle GPU |
-| **Evaluation Pipeline** | Parser, metrics, plotting, report generation (`14` passing unit tests + synthetic demo) | **Running on Kaggle:** real Baseline vs. Fine-Tuned predictions on `visa_validation.parquet` (and subsequent `official_test`) |
-| **Gradio Application** | Offline UI, synthetic badge/overlay/export tests, explicit `"Model not connected"` state | Interactive inspection on GPU host (`--allow-model-load`) with real model weights |
+| **Checkpoint Verification** | `.tgz`/`.zst` extraction, `config.json` & `.safetensors` verification, alias guardrails (`inspect_checkpoint.py`) | Empirical `bfloat16` weight parity check vs `4-bit` NF4 Kaggle eval |
+| **Evaluation Pipeline** | Parser (`json`, `plain_text`, `structured_text`, nested boxes, `Category`), 48-image subset reproduced metrics & real charts (`results/eval_validation_48/`) | Remaining `72/120` validation rows & `4,328`-image official test evaluation |
+| **Gradio Application** | Single-model Kaggle launcher (`disable_adapter()` + `enable_thinking=False`), pixel overlays, `"Model not connected"` safety guard | Live interactive Gradio session on Kaggle GPU reusing `finetuned_model` & `processor` |
+
+---
+
+## Verified Benchmark Results (48-Image Balanced Validation Subset)
+
+Independently reproduced using [`scripts/run_eval.py`](scripts/run_eval.py) (`--mode score --zip-path evaluation_results.zip`) matching `baseline_48_predictions.jsonl` and `finetuned_48_predictions.jsonl` by `example_id` against verified ground-truth annotations (`48 / 120` validation examples; `24` Normal, `24` Anomalous, `29` ground-truth defect bounding boxes):
+
+| Metric | Baseline (`Qwen/Qwen3.5-9B`) | Fine-Tuned (`Qwen/Qwen3.5-9B` + LoRA) | Delta |
+| :--- | :---: | :---: | :---: |
+| **Evaluated Examples** | `48` (`0` inf / `0` verdict errors) | `48` (`0` inf / `0` verdict errors) | `0` |
+| **Accuracy (end-to-end)** | `81.25%` | **`83.33%`** | `+2.08 pp` |
+| **Precision (`Anomalous`)** | `100.00%` | `94.44%` | `-5.56 pp` |
+| **Recall (`Anomalous`)** | `62.50%` | **`70.83%`** | `+8.33 pp` |
+| **F1-Score (`Anomalous`)** | `76.92%` | **`80.95%`** | `+4.03 pp` |
+| **Balanced Accuracy** | `81.25%` | **`83.33%`** | `+2.08 pp` |
+| **Confusion Matrix (`TN / FP / FN / TP`)** | `24 / 0 / 9 / 15` | `23 / 1 / 7 / 17` | `-1 TN, +1 FP, -2 FN, +2 TP` |
+| **Full Schema Compliance** | `0.00%` (`0/48`; `25` JSON, `16` text, `7` malformed) | **`100.00%`** (`48/48` valid `structured_text`) | `+100.00 pp` |
+| **Defect-Type Exact Match** | `0.00%` (`0/24`) | **`29.17%`** (`7/24`) | `+29.17 pp` |
+| **Defect-Type Mean Jaccard** | `0.000` | **`0.302`** | `+0.302` |
+| **Localization Precision @ IoU ≥ 0.5** | **`33.33%`** (`6/18` boxes) | `27.78%` (`5/18` boxes) | `-5.56 pp` |
+| **Localization Recall @ IoU ≥ 0.5** | **`20.69%`** (`6/29` boxes) | `17.24%` (`5/29` boxes) | `-3.45 pp` |
+| **Mean IoU (all 24 GT Anomalous)** | **`0.274`** | `0.205` | `-0.069` |
+| **Invalid Bounding Boxes** | `0` (`100%` valid `[0, 1000]`) | `0` (`100%` valid `[0, 1000]`) | `0` |
+| **Affected Area MAE (pct points)** | `0.526` (`26/48` parsed) | **`0.429`** (`48/48` parsed) | `-0.097` |
+| **Affected Area RMSE (pct points)** | **`1.089`** | `2.064` | `+0.975` |
+| **Inference Latency (Mean / Median / P95)** | **`66.96 s`** / `66.17 s` / `74.56 s` | `73.65 s` / `70.47 s` / `82.46 s` | `+6.69 s` mean |
+
+Full breakdown, per-category table, and failure analysis: [`results/eval_validation_48/evaluation_report.md`](results/eval_validation_48/evaluation_report.md) & [`results/eval_validation_48/failure_analysis.md`](results/eval_validation_48/failure_analysis.md).
+
+### Evaluation Charts & Confusion Matrices
+
+![Overall Metrics Comparison](results/eval_validation_48/metrics_comparison.png)
+
+![Per-Category F1 Comparison](results/eval_validation_48/per_category_f1_comparison.png)
+
+![Latency and Format Compliance](results/eval_validation_48/latency_and_format_comparison.png)
+
+| Baseline Confusion Matrix | Fine-Tuned Confusion Matrix |
+| :---: | :---: |
+| ![Baseline CM](results/eval_validation_48/confusion_matrix_baseline.png) | ![Fine-Tuned CM](results/eval_validation_48/confusion_matrix_finetuned.png) |
+
+### Key Findings & Limitations
+1. **Validation Subset Scope (48 of 120 Images):** Results measure a balanced 48-image validation subset (`4` images per category across all 12 VisA categories)—**not** all `120` validation rows and **not** the complete `4,328`-image official VisA test split (`3,848` Normal / `480` Anomalous). Operating precision and F1 will shift under the ~8:1 natural test class imbalance.
+2. **Detection & Schema Gains vs. Fine-Grained Localization Trade-Off:** Fine-tuning improved anomaly Recall (`62.50% -> 70.83%`), F1 (`76.92% -> 80.95%`), Accuracy (`81.25% -> 83.33%`), defect-type exact match (`0% -> 29.17%`), area MAE (`0.526 -> 0.429`), and strict 7-field compliance (`0% -> 100%`, `5` cases fixed by fine-tuning with `0` regressions). However, fine-tuning did **not** improve bounding-box IoU (`0.274` baseline vs. `0.205` fine-tuned) or localization F1 (`0.255` vs. `0.213`), with `7` false negatives remaining (particularly small/subtle anomalies such as `capsules` and `pcb2`).
+3. **4-Bit Quantized Inference:** Kaggle `T4 x2` inference ran in `4-bit` NF4 rather than native `bfloat16` parity with LoRA training.
 
 ---
 
@@ -188,11 +233,14 @@ python scripts/run_eval.py --mode synthetic-demo
 python scripts/run_eval.py --mode infer --split validation --model-role baseline --precision bf16 --pred-output-jsonl outputs/eval_validation/baseline_predictions.jsonl --confirm-inference
 python scripts/run_eval.py --mode infer --split validation --model-role customized --adapter-dir artifacts/qwen35_9b_lora --precision bf16 --pred-output-jsonl outputs/eval_validation/finetuned_predictions.jsonl --confirm-inference
 
-# Score real Kaggle / Colab prediction JSONLs against visa_validation.parquet (or --split official_test)
+# Score Kaggle evaluation_results.zip directly (extracts JSONLs safely & matches 48-image subset by example_id)
+python scripts/run_eval.py --mode score --split validation --zip-path evaluation_results.zip --output-dir outputs/eval_validation_48
+
+# Or score explicit Baseline + Fine-Tuned JSONLs directly against visa_validation.parquet (or --split official_test)
 python scripts/run_eval.py --mode score --split validation --baseline-jsonl outputs/eval_validation/baseline_predictions.jsonl --finetuned-jsonl outputs/eval_validation/finetuned_predictions.jsonl --output-dir outputs/eval_validation
 ```
 
-For Kaggle `T4 x2` execution, upload `artifacts/qwen35_9b_lora/` and `outputs/visa_validation.parquet` as Kaggle datasets and run [`notebooks/kaggle_qwen35_9b_eval.ipynb`](notebooks/kaggle_qwen35_9b_eval.ipynb).
+For Kaggle `T4 x2` execution, upload `artifacts/qwen35_9b_lora/` and `outputs/visa_validation.parquet` as Kaggle datasets and run [`notebooks/kaggle_qwen35_9b_eval.ipynb`](notebooks/kaggle_qwen35_9b_eval.ipynb). To launch the live Gradio demo inside an existing Kaggle session without loading a second 9B model, call `scripts/kaggle_gradio_launch.py` (`launch_kaggle_gradio(...)`), which attaches the already-loaded `finetuned_model` + `processor` and uses `finetuned_model.disable_adapter()` for Baseline comparisons with `enable_thinking=False`, `do_sample=False`, and `max_new_tokens=512`.
 
 ### 4. Launch Gradio Application
 

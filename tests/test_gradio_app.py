@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from PIL import Image
@@ -148,6 +150,117 @@ class TestGradioDashboardAndSyntheticUI(unittest.TestCase):
         self.assertTrue(data["primary_inspection"]["is_synthetic_test"])
         # Clean up test export file
         report_path.unlink(missing_ok=True)
+
+    def test_reused_peft_model_disable_adapter_and_enable_thinking_false(self) -> None:
+        # Pure in-memory mock test verifying single-model reuse, disable_adapter(),
+        # enable_thinking=False, do_sample=False, and max_new_tokens=512 (no 9B download).
+        class _DummyTensor:
+            def __init__(self, shape=(1, 4)):
+                self.shape = shape
+
+            def to(self, _device):
+                return self
+
+            def __getitem__(self, item):
+                return self
+
+        class _DummyInputs(dict):
+            def to(self, _device):
+                return self
+
+        class _DummyProcessor:
+            def __init__(self):
+                self.calls = []
+
+            def apply_chat_template(self, messages, **kwargs):
+                self.calls.append(kwargs)
+                return "formatted_prompt"
+
+            def __call__(self, text, images, padding, return_tensors):
+                return _DummyInputs({"input_ids": _DummyTensor((1, 4))})
+
+            def batch_decode(self, ids, skip_special_tokens=True, clean_up_tokenization_spaces=False):
+                return [
+                    "Verdict: Anomalous\nObject Category: pcb1\nDefect Types: scratch\n"
+                    "Affected Area: 1.50%\nDefect Regions: center\n"
+                    "Bounding Boxes ([xmin, ymin, xmax, ymax], 0-1000): [[100, 100, 250, 250]]\n"
+                    "Summary: Mock inference response."
+                ]
+
+        class _DummyPeftModel:
+            def __init__(self):
+                self.device = "cpu"
+                self.adapter_disabled = False
+                self.generate_calls = []
+
+            @contextlib.contextmanager
+            def disable_adapter(self):
+                self.adapter_disabled = True
+                try:
+                    yield
+                finally:
+                    self.adapter_disabled = False
+
+            def generate(self, **kwargs):
+                self.generate_calls.append(
+                    {
+                        "adapter_disabled": self.adapter_disabled,
+                        "do_sample": kwargs.get("do_sample"),
+                        "max_new_tokens": kwargs.get("max_new_tokens"),
+                    }
+                )
+                return _DummyTensor((1, 10))
+
+        dummy_torch = SimpleNamespace(inference_mode=contextlib.nullcontext)
+        dummy_proc = _DummyProcessor()
+        dummy_model = _DummyPeftModel()
+        _ = build_inspection_prompt("pcb1")  # Pre-import datasets before mocking torch in sys.modules
+
+        mgr = ModelManager(allow_model_load=True)
+        mgr.attach_loaded_models(
+            finetuned_model=dummy_model,
+            processor=dummy_proc,
+            precision="4bit",
+            use_disable_adapter_for_baseline=True,
+        )
+        self.assertTrue(mgr.baseline.connected)
+        self.assertTrue(mgr.finetuned.connected)
+        self.assertIs(mgr.baseline.model, mgr.finetuned.model)
+        self.assertTrue(mgr.baseline.use_disable_adapter)
+        self.assertFalse(mgr.finetuned.use_disable_adapter)
+
+        img = Image.new("RGB", (640, 480), color=(210, 210, 210))
+        with patch.dict(sys.modules, {"torch": dummy_torch}):
+            base_res, fine_res = mgr.compare_both(img, "pcb1")
+
+        self.assertEqual(base_res.status, "ok")
+        self.assertEqual(fine_res.status, "ok")
+        self.assertEqual(len(dummy_proc.calls), 2)
+        for c in dummy_proc.calls:
+            self.assertIs(c.get("enable_thinking"), False)
+        self.assertEqual(len(dummy_model.generate_calls), 2)
+        self.assertTrue(dummy_model.generate_calls[0]["adapter_disabled"])   # Baseline ran inside disable_adapter()
+        self.assertFalse(dummy_model.generate_calls[1]["adapter_disabled"])  # Fine-Tuned ran with LoRA active
+        for gc in dummy_model.generate_calls:
+            self.assertIs(gc["do_sample"], False)
+            self.assertEqual(gc["max_new_tokens"], 512)
+
+        # Ensure Gradio UI can render comparison results cleanly
+        demo, _ = create_demo(mgr)
+        self.assertEqual(demo.title, APP_TITLE)
+        self.assertIn("disable_adapter()", render_connection_header(mgr))
+
+        # Verify scripts/kaggle_gradio_launch wrapper builds demo + manager cleanly
+        from scripts.kaggle_gradio_launch import build_kaggle_manager_and_demo
+
+        k_demo, k_mgr = build_kaggle_manager_and_demo(
+            finetuned_model=dummy_model,
+            processor=dummy_proc,
+            precision="4bit",
+        )
+        self.assertEqual(k_demo.title, APP_TITLE)
+        self.assertTrue(k_mgr.baseline.use_disable_adapter)
+        self.assertIs(k_mgr.baseline.model, k_mgr.finetuned.model)
 
 
 if __name__ == "__main__":

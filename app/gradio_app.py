@@ -191,7 +191,7 @@ def format_result_details(res: InspectionResult) -> tuple[str, str, str, pd.Data
         f"- **Affected Area:** `{area_str}`\n"
         f"- **Defect Regions:** {loc_str}\n"
         f"- **Valid Bounding Boxes (`0–1000`):** `{json.dumps(p.bboxes)}`\n"
-        f"- **Schema Compliance:** `{p.parse_status}` (`structured_compliant={p.structured_compliant}`)\n"
+        f"- **Schema Compliance:** `{p.parse_status}` (`format={p.response_format}`, `structured_compliant={p.structured_compliant}`)\n"
         f"- **Latency:** `{res.latency_seconds}s`\n"
         f"- **Summary:** {p.summary or 'N/A'}\n"
     )
@@ -205,9 +205,14 @@ def export_inspection_report(
     base_res: InspectionResult | None = None,
 ) -> str:
     """Write a downloadable JSON + Markdown inspection bundle to outputs/app_reports/."""
-    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+    reports_dir = REPORTS_DIR
+    try:
+        reports_dir.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        reports_dir = Path("/tmp/var_app_reports")
+        reports_dir.mkdir(parents=True, exist_ok=True)
     ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_path = REPORTS_DIR / f"inspection_report_{res.category}_{ts}.json"
+    out_path = reports_dir / f"inspection_report_{res.category}_{ts}.json"
 
     def _serialize_res(r: InspectionResult) -> dict[str, Any]:
         return {
@@ -235,12 +240,18 @@ def export_inspection_report(
     return str(out_path)
 
 
-def create_demo(manager: ModelManager | None = None) -> tuple[gr.Blocks, ModelManager]:
+def create_demo(
+    manager: ModelManager | None = None,
+    examples_parquet_path: str | Path | None = None,
+) -> tuple[gr.Blocks, ModelManager]:
     """Build the Gradio Blocks application with decoupled ModelManager."""
     if manager is None:
         manager = ModelManager(allow_model_load=False)
 
-    examples_data = prepare_validation_examples(max_examples=12)
+    examples_data = prepare_validation_examples(
+        max_examples=12,
+        parquet_path=examples_parquet_path,
+    )
 
     with gr.Blocks(title=APP_TITLE) as demo:
         last_primary_state = gr.State(None)
@@ -332,7 +343,7 @@ def create_demo(manager: ModelManager | None = None) -> tuple[gr.Blocks, ModelMa
                     with gr.Tab("Side-by-Side Comparison (Baseline vs Fine-Tuned)"):
                         gr.Markdown(
                             "Runs identical image, prompt, preprocessing, and deterministic generation "
-                            "(`do_sample=False`, `max_new_tokens=512`) on both **Baseline `Qwen/Qwen3.5-9B`** "
+                            "(`enable_thinking=False`, `do_sample=False`, `max_new_tokens=512`) on both **Baseline `Qwen/Qwen3.5-9B`** "
                             "and **Fine-Tuned `Qwen/Qwen3.5-9B` + LoRA**."
                         )
                         with gr.Row():

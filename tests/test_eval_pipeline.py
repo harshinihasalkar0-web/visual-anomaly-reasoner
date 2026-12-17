@@ -7,6 +7,7 @@ import struct
 import sys
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -16,7 +17,9 @@ if str(ROOT) not in sys.path:
 
 from eval_pipeline.data_loader import load_validation_parquet  # noqa: E402
 from eval_pipeline.inference import (  # noqa: E402
+    DEFAULT_GENERATION_CONFIG,
     build_vlm_messages,
+    format_chat_prompt,
     run_hf_inference,
     verify_checkpoint_dir,
     verify_runtime_base_model_compatibility,
@@ -102,6 +105,101 @@ class TestParser(unittest.TestCase):
         self.assertEqual(pm.parse_status, "malformed")
         self.assertIsNone(pm.verdict)
 
+    def test_baseline_json_nested_regions_area_aliases_and_category_field(self) -> None:
+        # 1) Fenced baseline JSON with nested bounding boxes inside affected_regions + affected_area_percentage
+        raw_json_fenced = """Here is the inspection output:
+```json
+{
+  "verdict": "Anomalous",
+  "category": "pcb1",
+  "defect_types": ["scratch", "bent"],
+  "affected_area_percentage": 3.45,
+  "affected_regions": [
+    {"region": "top-left", "defect_type": "scratch", "bbox": [100, 120, 280, 310]},
+    {"location": "bottom-right", "type": "bent", "bounding_box": {"xmin": 600, "ymin": 700, "xmax": 750, "ymax": 850}}
+  ],
+  "summary": "Baseline JSON detection with nested boxes."
+}
+```"""
+        pj = parse_prediction(raw_json_fenced)
+        self.assertEqual(pj.response_format, "json")
+        self.assertTrue(pj.structured_compliant)
+        self.assertEqual(pj.parse_status, "valid")
+        self.assertEqual(pj.verdict, "Anomalous")
+        self.assertEqual(pj.object_category, "pcb1")
+        self.assertEqual(pj.defect_types, ["scratch", "bent"])
+        self.assertAlmostEqual(pj.affected_area_pct or -1.0, 3.45)
+        self.assertEqual(pj.bboxes, [[100, 120, 280, 310], [600, 700, 750, 850]])
+
+        # 2) Raw JSON using total_affected_area_percentage and box_2d inside affected_regions
+        raw_json_total = json.dumps(
+            {
+                "verdict": "Anomalous",
+                "object_category": "candle",
+                "defect_types": "crack",
+                "total_affected_area_percentage": "1.25%",
+                "affected_regions": [
+                    {"region": "center", "box_2d": [[200, 200, 400, 400]]},
+                ],
+                "summary": "Total affected area percentage test.",
+            }
+        )
+        pj2 = parse_prediction(raw_json_total)
+        self.assertTrue(pj2.structured_compliant)
+        self.assertAlmostEqual(pj2.affected_area_pct or -1.0, 1.25)
+        self.assertEqual(pj2.bboxes, [[200, 200, 400, 400]])
+
+        # 3) Fine-tuned / structured text using "Category:" and "Total Affected Area Percentage:"
+        structured_cat = (
+            "**Verdict:** Anomalous\n"
+            "**Category:** cashew\n"
+            "**Defect Types:** burnt\n"
+            "**Total Affected Area Percentage:** 4.10%\n"
+            "**Affected Regions:** center (4.10%, box=[150, 250, 350, 450])\n"
+            "**Bounding Boxes ([xmin, ymin, xmax, ymax], 0-1000):** [[150, 250, 350, 450]]\n"
+            "**Summary:** Structured Category header variant."
+        )
+        ps = parse_prediction(structured_cat)
+        self.assertTrue(ps.structured_compliant)
+        self.assertEqual(ps.object_category, "cashew")
+        self.assertAlmostEqual(ps.affected_area_pct or -1.0, 4.10)
+        self.assertEqual(ps.bboxes, [[150, 250, 350, 450]])
+
+    def test_baseline_plain_text_fallback_and_format_chat_prompt(self) -> None:
+        pt_anom = parse_prediction(
+            "<think>checking...</think>\n"
+            "The product appears anomalous because a surface scratch defect is visible around [100, 150, 300, 400]."
+        )
+        self.assertEqual(pt_anom.verdict, "Anomalous")
+        self.assertEqual(pt_anom.parse_status, "partial")
+        self.assertEqual(pt_anom.response_format, "plain_text")
+        self.assertFalse(pt_anom.structured_compliant)
+        self.assertEqual(pt_anom.bboxes, [[100, 150, 300, 400]])
+
+        pt_norm = parse_prediction("The sample is completely normal with no visible defects or anomalies.")
+        self.assertEqual(pt_norm.verdict, "Normal")
+        self.assertEqual(pt_norm.parse_status, "partial")
+        self.assertEqual(pt_norm.response_format, "plain_text")
+        self.assertFalse(pt_norm.structured_compliant)
+
+        # Negation safety: "not normal" must not classify as Normal
+        pt_neg = parse_prediction("The appearance is not normal at all.")
+        self.assertIsNone(pt_neg.verdict)
+
+        # Verify enable_thinking=False default and prompt formatting
+        self.assertFalse(DEFAULT_GENERATION_CONFIG["enable_thinking"])
+        captured_kwargs: dict[str, object] = {}
+
+        class _DummyProc:
+            def apply_chat_template(self, messages, **kwargs):
+                captured_kwargs.update(kwargs)
+                return "formatted"
+
+        out = format_chat_prompt(_DummyProc(), [{"role": "user", "content": []}], enable_thinking=False)
+        self.assertEqual(out, "formatted")
+        self.assertIs(captured_kwargs.get("enable_thinking"), False)
+        self.assertIs(captured_kwargs.get("add_generation_prompt"), True)
+
 
 class TestMatchingAndMetrics(unittest.TestCase):
     def test_box_iou_and_one_to_one_matching(self) -> None:
@@ -146,6 +244,89 @@ class TestMatchingAndMetrics(unittest.TestCase):
         self.assertEqual(ov["failures"]["inference_failures"], 1)
         self.assertEqual(ov["failures"]["verdict_parse_failures"], 1)
         self.assertEqual(len(evaluated), 4)
+
+    def test_48_image_subset_matching_and_latency_metrics(self) -> None:
+        _, gt_all = load_validation_parquet(decode_images=False)
+        self.assertEqual(len(gt_all), 120)
+
+        # Select balanced 48-image subset (2 normal + 2 anomalous per category = 4 * 12 = 48)
+        selected_48 = []
+        counts: dict[tuple[str, str], int] = {}
+        for row in gt_all:
+            is_anom = "Verdict: Anomalous" in row["completion"]
+            lbl = "Anomalous" if is_anom else "Normal"
+            key = (row["category"], lbl)
+            if counts.get(key, 0) < 2:
+                counts[key] = counts.get(key, 0) + 1
+                selected_48.append(row)
+        self.assertEqual(len(selected_48), 48)
+
+        base_preds = []
+        fine_preds = []
+        for idx, row in enumerate(selected_48):
+            if idx == 0:
+                raw_b = json.dumps({"verdict": "Normal", "category": row["category"], "defect_types": [], "total_affected_area_percentage": 0.0, "affected_regions": [], "summary": "Synthetic JSON"})
+            elif idx == 1:
+                raw_b = "The sample appears anomalous with a scratch at [50, 50, 200, 200]."
+            elif idx == 2:
+                raw_b = "garbage unparseable"
+            else:
+                raw_b = row["completion"]
+
+            base_preds.append({
+                "example_id": row["example_id"],
+                "inference_ok": True,
+                "latency_seconds": 1.5 + (idx % 5) * 0.2,
+                "raw_output": raw_b,
+            })
+            fine_preds.append({
+                "example_id": row["example_id"],
+                "inference_ok": idx != 5,
+                "inference_error": "SYNTHETIC_ERR" if idx == 5 else None,
+                "latency_seconds": 1.2 + (idx % 4) * 0.1,
+                "raw_output": "" if idx == 5 else row["completion"],
+            })
+
+        b_sum, b_eval = evaluate_predictions(gt_all, base_preds, allow_subset=True)
+        f_sum, f_eval = evaluate_predictions(gt_all, fine_preds, allow_subset=True)
+        self.assertEqual(b_sum["subset_info"]["evaluated_examples"], 48)
+        self.assertEqual(b_sum["subset_info"]["total_ground_truth_available"], 120)
+        self.assertTrue(b_sum["subset_info"]["is_subset"])
+        self.assertEqual(len(b_eval), 48)
+        self.assertEqual(len(f_eval), 48)
+        self.assertEqual(b_sum["overall"]["inference_latency"]["measured_count"], 48)
+        self.assertIsNotNone(b_sum["overall"]["inference_latency"]["mean_seconds"])
+        self.assertIsNotNone(f_sum["overall"]["inference_latency"]["p95_seconds"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            artifacts = generate_all_reports(
+                output_dir=Path(tmp) / "subset_reports",
+                dataset_label="SYNTHETIC_48_SUBSET_TEST",
+                baseline_summary=b_sum,
+                baseline_evaluated=b_eval,
+                finetuned_summary=f_sum,
+                finetuned_evaluated=f_eval,
+                is_synthetic=True,
+            )
+            self.assertIn("latency_and_format_comparison_png", artifacts)
+            for p_str in artifacts.values():
+                self.assertTrue(Path(p_str).is_file(), f"Missing plot/report artifact: {p_str}")
+
+            # Verify --zip-path extraction + path traversal safety in scripts/run_eval.py
+            from scripts.run_eval import _safe_extract_prediction_zip
+
+            good_zip = Path(tmp) / "evaluation_results.zip"
+            with zipfile.ZipFile(good_zip, "w") as zf:
+                zf.writestr("baseline_predictions.jsonl", "\n".join(json.dumps(r) for r in base_preds) + "\n")
+                zf.writestr("finetuned_predictions.jsonl", "\n".join(json.dumps(r) for r in fine_preds) + "\n")
+            ext_b, ext_f = _safe_extract_prediction_zip(good_zip, Path(tmp) / "extracted")
+            self.assertTrue(ext_b.is_file() and ext_f.is_file())
+
+            bad_zip = Path(tmp) / "traversal.zip"
+            with zipfile.ZipFile(bad_zip, "w") as zf:
+                zf.writestr("../escape.jsonl", "{}")
+            with self.assertRaises(ValueError):
+                _safe_extract_prediction_zip(bad_zip, Path(tmp) / "extracted_bad")
 
     def test_ground_truth_isolation_and_inference_guard(self) -> None:
         inputs, gt = load_validation_parquet(decode_images=False)
